@@ -19,5 +19,6 @@ class AdminSections
         'users' => 'Users / customers',
         'site_settings' => 'Site settings (logo, email, tracking)',
         'shipping' => 'Shipping charges',
+        'payments' => 'Payments (Razorpay keys)',
     ];
 }

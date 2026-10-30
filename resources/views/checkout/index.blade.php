@@ -53,14 +53,19 @@
                 <div class="border rounded p-3" data-payment-methods>
                     <h2 class="h6">Payment Method</h2>
                     <p class="small text-muted mb-2" data-pay-rest-note @if($walletBalance <= 0) hidden @endif>For the remaining {{ money($dueWithWallet) }}:</p>
-                    <div class="form-check mb-2">
-                        <input class="form-check-input" type="radio" name="payment_method" value="razorpay" id="payRazorpay" checked>
-                        <label class="form-check-label" for="payRazorpay">
-                            <i class="bi bi-credit-card me-1" aria-hidden="true"></i> Cards / UPI / Netbanking (Razorpay)
-                        </label>
-                    </div>
+                    @if($razorpayEnabled)
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="radio" name="payment_method" value="razorpay" id="payRazorpay" checked>
+                            <label class="form-check-label" for="payRazorpay">
+                                <i class="bi bi-credit-card me-1" aria-hidden="true"></i> Cards / UPI / Netbanking (Razorpay)
+                            </label>
+                        </div>
+                    @endif
+                    @if(! $razorpayEnabled && ! $allowCod)
+                        <p class="small text-danger mb-2">Online payment is temporarily unavailable, and Cash on Delivery isn't possible for eBooks or gift cards. Please try again later.</p>
+                    @endif
                     <div class="form-check">
-                        <input class="form-check-input" type="radio" name="payment_method" value="cod" id="payCod" @disabled(!$allowCod)>
+                        <input class="form-check-input" type="radio" name="payment_method" value="cod" id="payCod" @disabled(!$allowCod) @checked(! $razorpayEnabled && $allowCod)>
                         <label class="form-check-label" for="payCod">
                             <i class="bi bi-cash me-1" aria-hidden="true"></i> Cash on Delivery
                             @if(!$allowCod)<span class="text-muted small">(not available — your order includes an eBook or gift card)</span>@endif
