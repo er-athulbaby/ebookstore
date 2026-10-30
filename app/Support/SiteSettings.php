@@ -82,6 +82,8 @@ class SiteSettings
      */
     private static function applyRazorpay(): void
     {
+        config(['redcherry.cod_enabled' => Setting::get('cod_enabled', '1') === '1']);
+
         $enabled = Setting::get('razorpay_enabled');
         if ($enabled === null) {
             config(['redcherry.razorpay_enabled' => filled(config('services.razorpay.key'))]);

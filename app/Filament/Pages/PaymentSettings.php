@@ -48,6 +48,7 @@ class PaymentSettings extends Page
             'razorpay_mode' => Setting::get('razorpay_mode', 'test'),
             'razorpay_test_key' => Setting::get('razorpay_test_key') ?? (str_starts_with((string) config('services.razorpay.key'), 'rzp_test_') ? config('services.razorpay.key') : null),
             'razorpay_live_key' => Setting::get('razorpay_live_key') ?? (str_starts_with((string) config('services.razorpay.key'), 'rzp_live_') ? config('services.razorpay.key') : null),
+            'cod_enabled' => (bool) config('redcherry.cod_enabled'),
         ]);
     }
 
@@ -59,13 +60,18 @@ class PaymentSettings extends Page
 
         return $schema->statePath('data')->components([
             Section::make('Razorpay')
-                ->description('Cards, UPI, netbanking and wallets. When switched off, customers can only use Cash on Delivery or their wallet.')
+                ->description('Cards, UPI, netbanking and wallets. When switched off, card/UPI disappears from checkout.')
                 ->columns(2)
                 ->components([
                     Toggle::make('razorpay_enabled')->label('Accept online payments (Razorpay)')->inline(false)->live(),
                     Radio::make('razorpay_mode')->label('Mode')->inline()->required()->live()
                         ->options(['test' => 'Test (no real money)', 'live' => 'Live (real payments)'])
                         ->helperText('Use Test with the test keys to try the checkout, then switch to Live.'),
+                ]),
+            Section::make('Cash on Delivery')
+                ->description('Customers pay in cash when printed books are delivered. eBooks and gift cards always need online payment.')
+                ->components([
+                    Toggle::make('cod_enabled')->label('Offer Cash on Delivery')->inline(false),
                 ]),
             Section::make('Test keys')
                 ->description('Razorpay Dashboard → switch to Test Mode → Account & Settings → API Keys.')
@@ -138,6 +144,7 @@ class PaymentSettings extends Page
             'razorpay_mode' => $state['razorpay_mode'] === 'live' ? 'live' : 'test',
             'razorpay_test_key' => $state['razorpay_test_key'] ?: null,
             'razorpay_live_key' => $state['razorpay_live_key'] ?: null,
+            'cod_enabled' => ! empty($state['cod_enabled']) ? '1' : '0',
         ];
         foreach (self::SECRETS as $secret) {
             if (filled($state[$secret] ?? null)) {
@@ -148,7 +155,10 @@ class PaymentSettings extends Page
         Setting::put($values);
 
         Notification::make()->success()->title('Payment settings saved')
-            ->body($values['razorpay_enabled'] === '1' ? 'Razorpay is on in '.strtoupper($values['razorpay_mode']).' mode.' : 'Razorpay is off — checkout offers Cash on Delivery and wallet only.')
+            ->body(collect([
+                $values['razorpay_enabled'] === '1' ? 'Razorpay on ('.strtoupper($values['razorpay_mode']).')' : 'Razorpay off',
+                $values['cod_enabled'] === '1' ? 'Cash on Delivery on' : 'Cash on Delivery off',
+            ])->implode(' · ').($values['razorpay_enabled'] !== '1' && $values['cod_enabled'] !== '1' ? ' — customers can only pay with wallet balance.' : ''))
             ->send();
     }
 }

@@ -62,8 +62,12 @@
                         </div>
                     @endif
                     @if(! $razorpayEnabled && ! $allowCod)
-                        <p class="small text-danger mb-2">Online payment is temporarily unavailable, and Cash on Delivery isn't possible for eBooks or gift cards. Please try again later.</p>
+                        <p class="small text-danger mb-2">
+                            {{ $codEnabled ? "Online payment is temporarily unavailable, and Cash on Delivery isn't possible for eBooks or gift cards." : 'Payment is temporarily unavailable.' }}
+                            Please try again later, or contact us.
+                        </p>
                     @endif
+                    @if($codEnabled)
                     <div class="form-check">
                         <input class="form-check-input" type="radio" name="payment_method" value="cod" id="payCod" @disabled(!$allowCod) @checked(! $razorpayEnabled && $allowCod)>
                         <label class="form-check-label" for="payCod">
@@ -71,6 +75,7 @@
                             @if(!$allowCod)<span class="text-muted small">(not available — your order includes an eBook or gift card)</span>@endif
                         </label>
                     </div>
+                    @endif
                 </div>
                 <div class="border rounded p-3 small text-success" data-nothing-to-pay hidden>
                     <i class="bi bi-check-circle me-1" aria-hidden="true"></i> Nothing left to pay — your order will be placed straight away.
