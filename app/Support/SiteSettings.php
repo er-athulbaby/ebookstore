@@ -46,9 +46,11 @@ class SiteSettings
         return (string) Setting::get('body_code', '');
     }
 
-    /** Called on every request: store name and SMTP from the admin override .env when filled in. */
+    /** Called on every request: store name, SMTP and payment keys from the admin override .env when filled in. */
     public static function applyToConfig(): void
     {
+        self::applyRazorpay();
+
         if ($name = Setting::get('store_name')) {
             config(['redcherry.store_name' => $name]);
         }
@@ -72,5 +74,30 @@ class SiteSettings
         if ($fromName = Setting::get('mail_from_name')) {
             config(['mail.from.name' => $fromName]);
         }
+    }
+
+    /**
+     * Admin → Settings → Payments. Until it has been saved once, the .env keys are used and
+     * Razorpay counts as on when a key exists. Secrets are stored encrypted.
+     */
+    private static function applyRazorpay(): void
+    {
+        $enabled = Setting::get('razorpay_enabled');
+        if ($enabled === null) {
+            config(['redcherry.razorpay_enabled' => filled(config('services.razorpay.key'))]);
+
+            return;
+        }
+
+        $mode = Setting::get('razorpay_mode', 'test') === 'live' ? 'live' : 'test';
+        $secret = Setting::get("razorpay_{$mode}_secret");
+        $webhook = Setting::get('razorpay_webhook_secret');
+        config([
+            'redcherry.razorpay_enabled' => $enabled === '1',
+            'redcherry.razorpay_mode' => $mode,
+            'services.razorpay.key' => Setting::get("razorpay_{$mode}_key"),
+            'services.razorpay.secret' => $secret ? Crypt::decryptString($secret) : null,
+            'services.razorpay.webhook_secret' => $webhook ? Crypt::decryptString($webhook) : config('services.razorpay.webhook_secret'),
+        ]);
     }
 }

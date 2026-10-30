@@ -44,6 +44,7 @@ class CheckoutController extends Controller
             'requiresAddress' => $cart->hasPhysicalItems(),
             'allowCod' => (config('redcherry.cod_for_ebooks') || ! $cart->hasDigitalItems()) && ! $hasGiftCard,
             'walletBalance' => Auth::user()->wallet_balance,
+            'razorpayEnabled' => (bool) config('redcherry.razorpay_enabled'),
         ]);
     }
 

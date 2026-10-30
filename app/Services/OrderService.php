@@ -53,6 +53,7 @@ class OrderService
             $paymentMethod = 'free';
         } else {
             abort_unless(in_array($paymentMethod, ['razorpay', 'cod'], true), 422, 'Please choose a payment method.');
+            abort_if($paymentMethod === 'razorpay' && ! config('redcherry.razorpay_enabled'), 422, 'Online payment is currently unavailable. Please choose another payment method.');
         }
         abort_if($paymentMethod === 'cod' && ($hasGiftCard || ($hasDigital && ! config('redcherry.cod_for_ebooks'))), 422,
             'Cash on Delivery isn\'t available for eBooks or gift card purchases — these are delivered instantly and require online payment or wallet.');
