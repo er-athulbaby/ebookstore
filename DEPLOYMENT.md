@@ -6,10 +6,9 @@ its own precompiled assets. You only ever need PHP + Composer + MySQL.
 
 ## 1. Local setup on Windows
 
-You said you weren't sure what's installed. Easiest path: **Laravel Herd for
-Windows** — one installer gives you PHP, Composer, and a local web server,
-with MySQL available as a paid add-on (Herd Pro) or you can point it at any
-MySQL you already have (your `mysql-portable` folder suggests you might).
+Easiest path: **Laravel Herd for Windows** — one installer gives you PHP,
+Composer, and a local web server. Use any MySQL server you already have
+(or Herd Pro's bundled MySQL).
 
 1. Install Herd: https://herd.laravel.com/windows
 2. Open a terminal in this project folder and run:
